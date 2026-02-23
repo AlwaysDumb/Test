@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8">
+<style>
+body { background: #111; color: #fff; font-family: sans-serif; padding: 30px; direction: rtl; }
+.ok { color: #4ecb8a; }
+.err { color: #e05454; }
+</style>
+</head>
+<body>
+<h2>בדיקת JavaScript</h2>
+<div id="out"></div>
+<script>
+var out = document.getElementById('out');
+function log(msg, ok) {
+  out.innerHTML += '<div class="'+(ok?'ok':'err')+'">'+msg+'</div>';
+}
+
+log('✓ JavaScript רץ', true);
+
+try {
+  var s = localStorage.getItem('test');
+  log('✓ localStorage עובד', true);
+} catch(e) { log('✗ localStorage: '+e.message, false); }
+
+try {
+  const x = {a: 1};
+  const {a} = x;
+  log('✓ Destructuring עובד', true);
+} catch(e) { log('✗ Destructuring: '+e.message, false); }
+
+try {
+  const arr = [1,2,3];
+  const r = arr.map(x => x*2);
+  log('✓ Arrow functions עובד', true);
+} catch(e) { log('✗ Arrow: '+e.message, false); }
+
+try {
+  const fn = async () => 'test';
+  fn().then(v => log('✓ Async/await עובד: '+v, true));
+} catch(e) { log('✗ Async: '+e.message, false); }
+
+try {
+  const txt = `שלום עולם`;
+  log('✓ Template literals + עברית: '+txt, true);
+} catch(e) { log('✗ Template: '+e.message, false); }
+
+try {
+  const a = null;
+  const b = a || 'fallback';
+  log('✓ || operator: '+b, true);
+} catch(e) { log('✗ ||: '+e.message, false); }
+
+try {
+  const obj = { render() { return 'ok'; }, afterRender() {} };
+  log('✓ Object methods: '+obj.render(), true);
+} catch(e) { log('✗ Object methods: '+e.message, false); }
+
+try {
+  const (() => {
+    const inner = 'IIFE works';
+    window._iife = inner;
+  })();
+  log('✓ IIFE: '+window._iife, true);
+} catch(e) { log('✗ IIFE: '+e.message, false); }
+
+log('--- בדיקה הסתיימה ---', true);
+</script>
+</body>
+</html>
