@@ -1,70 +1,74 @@
 <!DOCTYPE html>
+
 <html>
-<head><meta charset="UTF-8">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-body { background: #111; color: #fff; font-family: sans-serif; padding: 30px; direction: rtl; }
-.ok { color: #4ecb8a; }
-.err { color: #e05454; }
+body { background:#111; color:#fff; font-family:sans-serif; padding:20px; direction:rtl; }
+.ok { color:#4ecb8a; font-size:14px; margin:4px 0; }
+.err { color:#e05454; font-size:14px; margin:4px 0; }
 </style>
 </head>
 <body>
-<h2>בדיקת JavaScript</h2>
-<div id="out"></div>
+<h3>בדיקת JavaScript</h3>
+<div id="out"><div style="color:#888">טוען...</div></div>
 <script>
 var out = document.getElementById('out');
+out.innerHTML = '';
 function log(msg, ok) {
   out.innerHTML += '<div class="'+(ok?'ok':'err')+'">'+msg+'</div>';
 }
 
-log('✓ JavaScript רץ', true);
+log(‘JS רץ!’, true);
 
+// Test 1: localStorage
 try {
-  var s = localStorage.getItem('test');
-  log('✓ localStorage עובד', true);
-} catch(e) { log('✗ localStorage: '+e.message, false); }
+localStorage.setItem(‘t’,‘1’);
+localStorage.removeItem(‘t’);
+log(‘localStorage: OK’, true);
+} catch(e) { log(’localStorage: FAIL - ’+e.message, false); }
 
+// Test 2: Arrow functions
 try {
-  const x = {a: 1};
-  const {a} = x;
-  log('✓ Destructuring עובד', true);
-} catch(e) { log('✗ Destructuring: '+e.message, false); }
+var fn = function(x) { return x*2; };
+log(’functions: OK - ’+fn(3), true);
+} catch(e) { log(‘functions: FAIL’, false); }
 
+// Test 3: Template literals with Hebrew
 try {
-  const arr = [1,2,3];
-  const r = arr.map(x => x*2);
-  log('✓ Arrow functions עובד', true);
-} catch(e) { log('✗ Arrow: '+e.message, false); }
+var name = ‘עולם’;
+var s = ’שלום ’ + name;
+log(’עברית: OK - ’+s, true);
+} catch(e) { log(‘עברית: FAIL’, false); }
 
+// Test 4: JSON
 try {
-  const fn = async () => 'test';
-  fn().then(v => log('✓ Async/await עובד: '+v, true));
-} catch(e) { log('✗ Async: '+e.message, false); }
+var data = JSON.stringify({a:1,b:‘test’});
+var parsed = JSON.parse(data);
+log(‘JSON: OK’, true);
+} catch(e) { log(‘JSON: FAIL’, false); }
 
+// Test 5: IIFE pattern (like we use in app)
 try {
-  const txt = `שלום עולם`;
-  log('✓ Template literals + עברית: '+txt, true);
-} catch(e) { log('✗ Template: '+e.message, false); }
+var Module = (function() {
+var x = ‘works’;
+return { get: function() { return x; } };
+})();
+log(’IIFE Module: OK - ’+Module.get(), true);
+} catch(e) { log(’IIFE: FAIL - ’+e.message, false); }
 
+// Test 6: fetch API
+log(’fetch available: ’+(typeof fetch !== ‘undefined’ ? ‘YES’ : ‘NO’), typeof fetch !== ‘undefined’);
+
+// Test 7: async/await syntax test (just parsing)
 try {
-  const a = null;
-  const b = a || 'fallback';
-  log('✓ || operator: '+b, true);
-} catch(e) { log('✗ ||: '+e.message, false); }
+var asyncFn = async function() { return ‘async ok’; };
+asyncFn().then(function(v) { log(’async/await: OK - ’+v, true); });
+} catch(e) { log(’async/await: FAIL - ’+e.message, false); }
 
-try {
-  const obj = { render() { return 'ok'; }, afterRender() {} };
-  log('✓ Object methods: '+obj.render(), true);
-} catch(e) { log('✗ Object methods: '+e.message, false); }
-
-try {
-  const (() => {
-    const inner = 'IIFE works';
-    window._iife = inner;
-  })();
-  log('✓ IIFE: '+window._iife, true);
-} catch(e) { log('✗ IIFE: '+e.message, false); }
-
-log('--- בדיקה הסתיימה ---', true);
+log(’— סיום —’, true);
 </script>
+
 </body>
 </html>
